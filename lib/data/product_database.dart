@@ -277,4 +277,190 @@ class ProductDatabase {
     if (contains.isNotEmpty) return contains.first;
     return null;
   }
+
+  /// Map an ML Kit label (English) to matching product IDs.
+  /// Returns an empty list if the label does not match any product.
+  static List<Product> matchLabel(String englishLabel) {
+    final q = englishLabel.toLowerCase().trim();
+    // Guard: skip labels that are definitely not food
+    if (q == 'food') return [];
+    if (q == 'dish') return [];
+    if (q == 'cuisine') return [];
+    if (q == 'ingredient') return [];
+    if (q == 'meal') return [];
+
+    final matched = <Product>[];
+
+    // 1. Exact match on the keyword map built below
+    final ids = _labelToProductIds[q];
+    if (ids != null) {
+      for (final id in ids) {
+        final p = getById(id);
+        if (p != null) matched.add(p);
+      }
+      return matched;
+    }
+
+    // 2. Fuzzy: label contains a product name word, or product name contains the label
+    final labelWords = q.split(RegExp(r'[\s/]+'));
+    for (final word in labelWords) {
+      if (word.length < 3) continue;
+      final candidates = _products.where((p) {
+        final pn = p.name.toLowerCase();
+        return pn.contains(word) || word.contains(pn);
+      }).toList();
+      for (final c in candidates) {
+        if (!matched.contains(c)) matched.add(c);
+      }
+    }
+
+    return matched;
+  }
+
+  /// ML Kit base-model labels → product IDs.
+  ///
+  /// ML Kit Image Labeling (base model, not the Food model) recognises common
+  /// nouns, including food items, but returns generic labels like "Apple",
+  /// "Banana", "Bread", "Meat", "Pizza", etc.  This map translates every food-
+  /// related label the base model can possibly output to the corresponding
+  /// product(s) in the local database.
+  static const _labelToProductIds = <String, List<String>>{
+    // ── Fruits ──
+    'apple':          ['apple'],
+    'banana':         ['banana'],
+    'orange':         ['orange'],
+    'grape':          ['grapes'],
+    'grapes':         ['grapes'],
+    'strawberry':     ['strawberry'],
+    'blueberry':      ['blueberry'],
+    'berry':          ['blueberry', 'strawberry'],
+    'fruit':          ['apple', 'banana', 'orange', 'grapes', 'strawberry', 'blueberry'],
+    'citrus':         ['orange'],
+    'lemon':          ['orange'],  // best available
+    'lime':           ['orange'],
+
+    // ── Vegetables ──
+    'tomato':         ['tomato'],
+    'cucumber':       ['cucumber'],
+    'potato':         ['potato'],
+    'carrot':         ['carrot'],
+    'broccoli':       ['broccoli'],
+    'spinach':        ['spinach'],
+    'avocado':        ['avocado'],
+    'lettuce':        ['lettuce'],
+    'onion':          ['onion'],
+    'cabbage':        ['cabbage'],
+    'bell pepper':    ['pepper_bell'],
+    'pepper':         ['pepper_bell'],
+    'vegetable':      ['tomato', 'cucumber', 'broccoli', 'carrot', 'onion', 'pepper_bell', 'lettuce', 'cabbage', 'spinach'],
+    'salad':          ['lettuce', 'tomato', 'cucumber', 'pepper_bell'],
+    'pickle':         ['cucumber_pickle'],
+
+    // ── Bread & bakery ──
+    'bread':          ['bread_white', 'bread_rye', 'bread_whole_grain'],
+    'white bread':    ['bread_white'],
+    'rye bread':      ['bread_rye'],
+    'whole grain':    ['bread_whole_grain'],
+    'croissant':      ['croissant'],
+    'bagel':          ['bread_white'],
+    'bun':            ['bread_white'],
+    'pastry':         ['croissant'],
+    'baked goods':    ['bread_white', 'croissant'],
+
+    // ── Dairy ──
+    'milk':           ['milk'],
+    'yogurt':         ['yogurt_greek'],
+    'cheese':         ['cheese_cheddar', 'cheese_mozzarella', 'cottage_cheese'],
+    'butter':         ['butter'],
+    'dairy':          ['milk', 'yogurt_greek', 'cheese_cheddar'],
+    'cream':          ['butter'],
+    'sour cream':     ['cottage_cheese'],
+
+    // ── Meat ──
+    'chicken':        ['chicken_breast', 'chicken_thigh'],
+    'beef':           ['beef'],
+    'pork':           ['pork'],
+    'turkey':         ['turkey_breast'],
+    'minced meat':    ['minced_meat'],
+    'meat':           ['chicken_breast', 'beef', 'pork', 'turkey_breast'],
+    'sausage':        ['minced_meat'],  // closest match
+    'steak':          ['beef'],
+    'ham':            ['pork'],
+
+    // ── Fish & seafood ──
+    'salmon':         ['salmon'],
+    'tuna':           ['tuna'],
+    'cod':            ['cod'],
+    'shrimp':         ['shrimp'],
+    'fish':           ['salmon', 'tuna', 'cod'],
+    'seafood':        ['salmon', 'tuna', 'shrimp'],
+    'sushi':          ['salmon', 'tuna'],
+
+    // ── Eggs ──
+    'egg':            ['eggs'],
+
+    // ── Grains & pasta ──
+    'rice':           ['rice_white', 'rice_brown'],
+    'pasta':          ['pasta'],
+    'noodle':         ['pasta'],
+    'spaghetti':      ['pasta'],
+    'oatmeal':        ['oatmeal'],
+    'cereal':         ['oatmeal'],
+    'buckwheat':      ['buckwheat'],
+    'quinoa':         ['quinoa'],
+    'grain':          ['rice_white', 'buckwheat', 'quinoa', 'oatmeal'],
+
+    // ── Legumes ──
+    'lentil':         ['lentils'],
+    'chickpea':       ['chickpeas'],
+    'beans':          ['beans'],
+    'legume':         ['lentils', 'chickpeas', 'beans'],
+
+    // ── Nuts & seeds ──
+    'almond':         ['almonds'],
+    'walnut':         ['walnuts'],
+    'peanut':         ['peanuts'],
+    'nut':            ['almonds', 'walnuts', 'peanuts'],
+    'sunflower':      ['sunflower_seeds'],
+    'seed':           ['sunflower_seeds'],
+
+    // ── Oils ──
+    'olive oil':      ['olive_oil'],
+    'oil':            ['olive_oil', 'sunflower_oil'],
+    'sunflower oil':  ['sunflower_oil'],
+
+    // ── Drinks ──
+    'water':          ['water'],
+    'coffee':         ['coffee_black'],
+    'tea':            ['tea_green'],
+    'juice':          ['juice_orange'],
+    'drink':          ['water', 'coffee_black', 'tea_green', 'juice_orange'],
+    'beverage':       ['water', 'coffee_black', 'tea_green', 'juice_orange'],
+    'cappuccino':     ['coffee_black'],
+    'espresso':       ['coffee_black'],
+    'latte':          ['milk'],
+
+    // ── Sweets ──
+    'chocolate':      ['chocolate_dark', 'chocolate_milk'],
+    'honey':          ['honey'],
+    'cookie':         ['cookies_oatmeal'],
+    'cake':           ['cookies_oatmeal'],
+    'dessert':        ['chocolate_dark', 'honey', 'cookies_oatmeal'],
+    'candy':          ['chocolate_milk'],
+    'sweets':         ['chocolate_dark', 'chocolate_milk', 'honey', 'cookies_oatmeal'],
+
+    // ── Prepared dishes ──
+    'soup':           ['soup_chicken', 'borscht'],
+    'borscht':        ['borscht'],
+    'pilaf':          ['pilaf'],
+    'greek salad':    ['salad_greek'],
+    'omelette':       ['omelette'],
+    'pizza':          ['pizza'],
+    'burger':         ['burger'],
+    'hamburger':      ['burger'],
+    'sandwich':       ['burger'],
+    'french fries':   ['potato'],
+    'fried egg':      ['eggs'],
+    'scrambled egg':  ['omelette'],
+  };
 }
