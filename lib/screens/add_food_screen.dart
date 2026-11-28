@@ -54,16 +54,27 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     try {
       final source = useCamera ? ImageSource.camera : ImageSource.gallery;
       final image = await _imagePicker.pickImage(source: source, maxWidth: 1024);
-      if (image != null) {
-        setState(() {
-          _image = image;
-          _isAnalyzing = true;
-        });
-        // Simulate analysis - show product selection
-        setState(() => _isAnalyzing = false);
-      } else if (mounted && !widget.searchMode) {
-        Navigator.pop(context);
+      if (image == null) {
+        if (mounted && !widget.searchMode) Navigator.pop(context);
+        return;
       }
+
+      setState(() {
+        _image = image;
+        _isAnalyzing = true;
+      });
+
+      // Распознавание на устройстве пока не реализовано (см. AIService),
+      // поэтому результатом является список кандидатов для ручного выбора.
+      // Без этой строки _searchResults остаётся пустым и на экране всегда
+      // показывалось "Ничего не найдено".
+      final result = await _aiService.recognizeFood(image);
+      if (!mounted) return;
+      setState(() {
+        _searchResults = result.possibleMatches;
+        _selectedProduct = result.product;
+        _isAnalyzing = false;
+      });
     } catch (e) {
       if (mounted) {
         setState(() => _isAnalyzing = false);
