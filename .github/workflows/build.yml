@@ -25,10 +25,25 @@ jobs:
           flutter-version: '3.22.3'
           channel: 'stable'
 
-      - name: Fix missing Android resources and folders
+      # Two separate concerns here:
+      #
+      # 1. Empty folders are not tracked by git, but pubspec.yaml declares
+      #    assets/images/ and assets/data/ as assets. Both now contain a
+      #    .gitkeep, so mkdir is only a safety net.
+      #
+      # 2. `flutter create .` fills in any missing platform boilerplate.
+      #    Without --overwrite it only ADDS missing files and never touches
+      #    the existing ones (manifest, namespace, permissions).
+      #
+      #    --project-name is mandatory: actions/checkout puts the code in a
+      #    folder named after the repository. If that folder is "Calorie-tracker",
+      #    then `flutter create .` would derive the Dart package name from it,
+      #    and Dart allows only [a-z0-9_] -- so the build died with
+      #    "Calorie-tracker is not a valid Dart package name".
+      - name: Ensure asset folders and Android boilerplate
         run: |
           mkdir -p assets/images assets/data
-          flutter create . --platforms=android
+          flutter create --platforms=android --project-name calorie_app .
 
       - name: Install dependencies
         run: flutter pub get

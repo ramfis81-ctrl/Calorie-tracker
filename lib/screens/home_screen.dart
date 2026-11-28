@@ -82,8 +82,8 @@ class HomeScreen extends StatelessWidget {
                         const SizedBox(height: 16),
                         LinearPercentIndicator(
                           percent: provider.targetCalories > 0
-                              ? (provider.dailyCalories / provider.targetCalories).clamp(0.0, 1.0)
-                              : 0,
+                              ? (provider.dailyCalories / provider.targetCalories).clamp(0.0, 1.0).toDouble()
+                              : 0.0,
                           progressColor: provider.dailyCalories > provider.targetCalories
                               ? Colors.red : Theme.of(context).colorScheme.primary,
                           backgroundColor: Colors.grey.shade200,
@@ -262,7 +262,7 @@ class _MacroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final percent = target > 0 ? (current / target).clamp(0.0, 1.0) : 0.0;
+    final percent = target > 0 ? (current / target).clamp(0.0, 1.0).toDouble() : 0.0;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),

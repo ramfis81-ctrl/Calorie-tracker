@@ -74,3 +74,48 @@ flutter build apk --release
 2. Нажмите на упавшую задачу
 3. Раскройте шаг **Build APK** — там будет текст ошибки
 4. Отправьте этот текст мне — я исправлю
+
+---
+
+## Известные ошибки сборки
+
+### `"Calorie-tracker" is not a valid Dart package name`
+
+```
+"Calorie-tracker" is not a valid Dart package name.
+Try "calorie_tracker" instead.
+```
+
+**Причина.** В workflow есть шаг `flutter create .`. Команда `actions/checkout`
+кладёт код в папку с именем репозитория — `Calorie-tracker`. `flutter create .`
+без флага `--project-name` берёт имя будущего пакета из имени этой папки, а Dart
+разрешает в именах пакетов только строчные латинские буквы, цифры и `_`.
+Дефис и заглавные буквы запрещены.
+
+**Решение.** Имя пакета задаётся явно:
+
+```yaml
+- name: Ensure asset folders and Android boilerplate
+  run: |
+    mkdir -p assets/images assets/data
+    flutter create --platforms=android --project-name calorie_app .
+```
+
+Переименовывать репозиторий не нужно — достаточно флага `--project-name`.
+
+### `Failed to find asset directory: assets/images`
+
+Пустые папки не попадают в git, а `pubspec.yaml` объявляет `assets/images/`
+и `assets/data/`. Внутри каждой лежит `.gitkeep`, который держит папку в
+репозитории, плюс шаг `mkdir -p` в workflow как страховка.
+
+### `package="..." found in AndroidManifest.xml`
+
+В Android Gradle Plugin 8.x атрибут `package` в манифесте удалён — вместо него
+используется `namespace` в `android/app/build.gradle`. Атрибут убран из всех
+трёх манифестов (`main`, `debug`, `profile`).
+
+### `android.enableAapt2=false`
+
+Эта опция несовместима с AGP 8.x — AAPT2 там обязателен. Строка удалена из
+`android/gradle.properties`.

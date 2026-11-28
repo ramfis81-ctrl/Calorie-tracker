@@ -26,35 +26,40 @@ class AnalysisScreen extends StatelessWidget {
                       const SizedBox(height: 20),
                       SizedBox(
                         height: 200,
-                        child: PieChart(
-                          PieChartData(
-                            sections: [
-                              PieChartSectionData(
-                                value: provider.dailyProtein * 4,
-                                title: '${provider.dailyProtein.toInt()}г',
-                                color: Colors.blue,
-                                radius: 60,
-                                titleStyle: const TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.bold),
+                        child: _hasMacroData(provider)
+                            ? PieChart(
+                                PieChartData(
+                                  sections: [
+                                    PieChartSectionData(
+                                      value: provider.dailyProtein * 4,
+                                      title: '${provider.dailyProtein.toInt()}г',
+                                      color: Colors.blue,
+                                      radius: 60,
+                                      titleStyle: const TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.bold),
+                                    ),
+                                    PieChartSectionData(
+                                      value: provider.dailyFat * 9,
+                                      title: '${provider.dailyFat.toInt()}г',
+                                      color: Colors.orange,
+                                      radius: 60,
+                                      titleStyle: const TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.bold),
+                                    ),
+                                    PieChartSectionData(
+                                      value: provider.dailyCarbs * 4,
+                                      title: '${provider.dailyCarbs.toInt()}г',
+                                      color: Colors.brown,
+                                      radius: 60,
+                                      titleStyle: const TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.bold),
+                                    ),
+                                  ],
+                                  sectionsSpace: 2,
+                                  centerSpaceRadius: 40,
+                                ),
+                              )
+                            : const Center(
+                                child: Text('Нет данных за сегодня',
+                                  style: TextStyle(color: Colors.grey)),
                               ),
-                              PieChartSectionData(
-                                value: provider.dailyFat * 9,
-                                title: '${provider.dailyFat.toInt()}г',
-                                color: Colors.orange,
-                                radius: 60,
-                                titleStyle: const TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.bold),
-                              ),
-                              PieChartSectionData(
-                                value: provider.dailyCarbs * 4,
-                                title: '${provider.dailyCarbs.toInt()}г',
-                                color: Colors.brown,
-                                radius: 60,
-                                titleStyle: const TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.bold),
-                              ),
-                            ],
-                            sectionsSpace: 2,
-                            centerSpaceRadius: 40,
-                          ),
-                        ),
                       ),
                       const SizedBox(height: 12),
                       Row(
@@ -119,6 +124,11 @@ class AnalysisScreen extends StatelessWidget {
   }
 }
 
+/// PieChart бросает NaN при сумме значений == 0, поэтому пустой день
+/// показываем текстом, а не пустым кругом.
+bool _hasMacroData(NutritionProvider provider) =>
+    (provider.dailyProtein + provider.dailyFat + provider.dailyCarbs) > 0;
+
 class _LegendDot extends StatelessWidget {
   final Color color;
   final String label;
@@ -148,7 +158,7 @@ class _ProgressRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final percent = target > 0 ? (current / target).clamp(0.0, 1.0) : 0.0;
+    final percent = target > 0 ? (current / target).clamp(0.0, 1.0).toDouble() : 0.0;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(

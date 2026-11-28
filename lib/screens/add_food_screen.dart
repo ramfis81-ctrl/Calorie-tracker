@@ -250,12 +250,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                   children: [
                     const Text('Итого:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                     const SizedBox(height: 8),
-                    Text('Калории: ${_selectedProduct!.caloriesFor(double.parse(_gramsCtrl.text.isEmpty ? '0' : _gramsCtrl.text)).toInt()} ккал',
+                    Text('Калории: ${_selectedProduct!.caloriesFor((double.tryParse(_gramsCtrl.text) ?? 0)).toInt()} ккал',
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
-                    Text('Белки: ${_selectedProduct!.proteinFor(double.parse(_gramsCtrl.text.isEmpty ? '0' : _gramsCtrl.text)).toInt()}г • '
-                        'Жиры: ${_selectedProduct!.fatFor(double.parse(_gramsCtrl.text.isEmpty ? '0' : _gramsCtrl.text)).toInt()}г • '
-                        'Углеводы: ${_selectedProduct!.carbsFor(double.parse(_gramsCtrl.text.isEmpty ? '0' : _gramsCtrl.text)).toInt()}г'),
+                    Text('Белки: ${_selectedProduct!.proteinFor((double.tryParse(_gramsCtrl.text) ?? 0)).toInt()}г • '
+                        'Жиры: ${_selectedProduct!.fatFor((double.tryParse(_gramsCtrl.text) ?? 0)).toInt()}г • '
+                        'Углеводы: ${_selectedProduct!.carbsFor((double.tryParse(_gramsCtrl.text) ?? 0)).toInt()}г'),
                   ],
                 ),
               ),

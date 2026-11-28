@@ -194,17 +194,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _saveProfile() {
     if (!_formKey.currentState!.validate()) return;
 
+    final height = double.tryParse(_heightCtrl.text.replaceAll(',', '.'));
+    final weight = double.tryParse(_weightCtrl.text.replaceAll(',', '.'));
+    final age = int.tryParse(_ageCtrl.text);
+    if (height == null || weight == null || age == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Проверьте рост, вес и возраст: нужны числа')),
+      );
+      return;
+    }
+
     final profile = UserProfile(
       name: _nameCtrl.text,
-      heightCm: double.parse(_heightCtrl.text),
-      weightKg: double.parse(_weightCtrl.text),
-      age: int.parse(_ageCtrl.text),
+      heightCm: height,
+      weightKg: weight,
+      age: age,
       gender: _gender,
       activityLevel: _activity,
       goal: _goal,
-      targetWeightKg: _targetWeightCtrl.text.isNotEmpty ? double.tryParse(_targetWeightCtrl.text) : null,
-      weeklyGoalKg: _weeklyGoalCtrl.text.isNotEmpty ? double.tryParse(_weeklyGoalCtrl.text) : null,
-      proteinPerKg: _proteinCtrl.text.isNotEmpty ? double.tryParse(_proteinCtrl.text) : null,
+      targetWeightKg: _targetWeightCtrl.text.isNotEmpty ? double.tryParse(_targetWeightCtrl.text.replaceAll(',', '.')) : null,
+      weeklyGoalKg: _weeklyGoalCtrl.text.isNotEmpty ? double.tryParse(_weeklyGoalCtrl.text.replaceAll(',', '.')) : null,
+      proteinPerKg: _proteinCtrl.text.isNotEmpty ? double.tryParse(_proteinCtrl.text.replaceAll(',', '.')) : null,
     );
 
     context.read<NutritionProvider>().saveProfile(profile);

@@ -1,0 +1,2 @@
+# Placeholder so the empty assets/images folder is tracked by git.
+# pubspec.yaml declares assets/images/ — if the folder is missing, build fails.

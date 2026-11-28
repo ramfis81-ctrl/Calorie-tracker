@@ -1,0 +1,2 @@
+# Placeholder so the empty assets/data folder is tracked by git.
+# pubspec.yaml declares assets/data/ — if the folder is missing, build fails.

@@ -59,10 +59,14 @@ class NutritionProvider extends ChangeNotifier {
   }
 
   void _updateTodayEntries() {
-    final todayStart = DateTime.now();
-    final today = DateTime(todayStart.year, todayStart.month, todayStart.day);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     _todayEntries = _allEntries
-        .where((e) => e.timestamp.isAfter(today.subtract(const Duration(hours: 1))))
+        .where((e) {
+          final ts = e.timestamp;
+          final entryDay = DateTime(ts.year, ts.month, ts.day);
+          return entryDay == today;
+        })
         .toList()
       ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
   }

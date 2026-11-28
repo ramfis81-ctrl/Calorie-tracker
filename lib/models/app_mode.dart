@@ -31,6 +31,41 @@ class AppMode {
 
   bool get isCustom => goalOverride == null && customCalorieTarget != null;
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'description': description,
+    'goalOverride': goalOverride?.name,
+    'customCalorieTarget': customCalorieTarget,
+    'customProteinTarget': customProteinTarget,
+    'customFatTarget': customFatTarget,
+    'customCarbsTarget': customCarbsTarget,
+    'mealPlanningEnabled': mealPlanningEnabled,
+    'fridgeScanEnabled': fridgeScanEnabled,
+    'storeScanEnabled': storeScanEnabled,
+    'recipeSuggestionEnabled': recipeSuggestionEnabled,
+  };
+
+  factory AppMode.fromJson(Map<String, dynamic> json) => AppMode(
+    id: json['id'] ?? 'custom',
+    name: json['name'] ?? 'Мой режим',
+    description: json['description'] ?? '',
+    goalOverride: json['goalOverride'] == null
+        ? null
+        : Goal.values.firstWhere(
+            (g) => g.name == json['goalOverride'],
+            orElse: () => Goal.maintain,
+          ),
+    customCalorieTarget: (json['customCalorieTarget'] as num?)?.toDouble(),
+    customProteinTarget: (json['customProteinTarget'] as num?)?.toDouble(),
+    customFatTarget: (json['customFatTarget'] as num?)?.toDouble(),
+    customCarbsTarget: (json['customCarbsTarget'] as num?)?.toDouble(),
+    mealPlanningEnabled: json['mealPlanningEnabled'] ?? false,
+    fridgeScanEnabled: json['fridgeScanEnabled'] ?? false,
+    storeScanEnabled: json['storeScanEnabled'] ?? false,
+    recipeSuggestionEnabled: json['recipeSuggestionEnabled'] ?? false,
+  );
+
   // Preset modes
   static const simpleTracking = AppMode(
     id: 'simple_tracking',
