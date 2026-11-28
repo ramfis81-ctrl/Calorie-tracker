@@ -25,6 +25,11 @@ jobs:
           flutter-version: '3.22.3'
           channel: 'stable'
 
+      - name: Fix missing Android resources and folders
+        run: |
+          mkdir -p assets/images assets/data
+          flutter create . --platforms=android
+
       - name: Install dependencies
         run: flutter pub get
 
